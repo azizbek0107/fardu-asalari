@@ -20,12 +20,13 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /**
- * AsalAri Pro on an Android phone: the CRM full screen, without a browser bar. The pages come from
- * the computer over USB (adb reverse tcp:5190), so the phone works with the same data and needs no
- * network setup. Links to other sites open in the phone's browser.
+ * AsalAri Pro on an Android phone: the CRM full screen, without a browser bar. By default the pages
+ * come from the cloud server (BuildFlags.URL); a build with -Url http://localhost:5190/ uses the
+ * computer over USB (adb reverse) instead. Links to other sites open in the phone's browser.
  */
 public class MainActivity extends Activity {
-    private static final String URL = "http://localhost:5190/";
+    private static final String URL = BuildFlags.URL;
+    private static final boolean LOCAL = URL.startsWith("http://localhost");
     private static final int BG = Color.rgb(28, 20, 8);
     private static final int PICK_FILE = 1;
 
@@ -102,9 +103,13 @@ public class MainActivity extends Activity {
         String html = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>"
                 + "<body style='margin:0;height:100vh;display:grid;place-content:center;gap:18px;padding:32px;"
                 + "background:#1c1408;color:#fbf3e4;font-family:sans-serif;text-align:center'>"
-                + "<h2 style='margin:0'>Kompyuterga ulanmadi</h2>"
-                + "<p style='color:#c9b99c;line-height:1.5;margin:0'>Telefonni USB kabel bilan ulang va kompyuterda "
-                + "<b style='color:#fbf3e4'>npm run telefon</b> buyrug'ini ishga tushiring (AsalAri ilovasi ham ochiq bo'lsin).</p>"
+                + (LOCAL
+                        ? "<h2 style='margin:0'>Kompyuterga ulanmadi</h2>"
+                        + "<p style='color:#c9b99c;line-height:1.5;margin:0'>Telefonni USB kabel bilan ulang va kompyuterda "
+                        + "<b style='color:#fbf3e4'>npm run telefon</b> buyrug'ini ishga tushiring (AsalAri ilovasi ham ochiq bo'lsin).</p>"
+                        : "<h2 style='margin:0'>Serverga ulanmadi</h2>"
+                        + "<p style='color:#c9b99c;line-height:1.5;margin:0'>Internet borligini tekshiring. Server uzoq vaqt "
+                        + "ishlatilmagan bo'lsa, uyg'onishi uchun bir daqiqa kerak bo'ladi.</p>")
                 + "<button onclick=\"location.href='" + URL + "'\" style='margin:8px auto 0;padding:14px 32px;border:0;"
                 + "border-radius:999px;background:#f0a020;color:#1c1408;font-size:17px;font-weight:700'>Qayta urinish</button></body>";
         web.loadDataWithBaseURL(URL, html, "text/html", "utf-8", null);

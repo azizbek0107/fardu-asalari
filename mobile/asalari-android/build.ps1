@@ -1,11 +1,13 @@
-# Builds the AsalAri Android app (a full-screen WebView over the CRM) as an APK. With -Install it also
-# installs it on the phone connected by USB and forwards port 5190 to this computer (adb reverse).
+# Builds the AsalAri Android app (a full-screen WebView over the CRM) as an APK. It opens the cloud server
+# (-Url, default https://asalari.onrender.com/); -Url http://localhost:5190/ uses this computer over USB.
+# With -Install it also installs it on the phone connected by USB (and for localhost runs adb reverse).
 # Uses only the Android SDK and the Java that ships with Android Studio.
 #
-#   powershell -ExecutionPolicy Bypass -File mobile\asalari-android\build.ps1 [-Install] [-Inspectable]
+#   powershell -ExecutionPolicy Bypass -File mobile\asalari-android\build.ps1 [-Install] [-Inspectable] [-Url <url>]
 #
 # -Inspectable lets automated tests drive the WebView from the computer (chrome://inspect).
-param([switch]$Install, [switch]$Inspectable)
+param([switch]$Install, [switch]$Inspectable, [string]$Url = "https://asalari.onrender.com/")
+if (-not $Url.EndsWith("/")) { $Url += "/" }
 $ErrorActionPreference = "Stop"
 $Here  = $PSScriptRoot
 $Root  = Resolve-Path (Join-Path $Here "..\..")
@@ -43,10 +45,10 @@ Invoke-Tool "$($Tools.FullName)\aapt2.exe" @("link", "-o", "$Out\unsigned.apk", 
 
 # 3. Java -> classes -> dex. BuildFlags is rewritten in the build copy only.
 Copy-Item "$Here\src\*" "$Out\src" -Recurse
-if ($Inspectable) {
-    $flags = Get-ChildItem "$Out\src" -Recurse -Filter BuildFlags.java | Select-Object -First 1
-    (Get-Content $flags.FullName -Raw).Replace("INSPECTABLE = false", "INSPECTABLE = true") | Set-Content $flags.FullName -Encoding ascii
-}
+$flags = Get-ChildItem "$Out\src" -Recurse -Filter BuildFlags.java | Select-Object -First 1
+$text = (Get-Content $flags.FullName -Raw) -replace 'URL = "[^"]*"', "URL = `"$Url`""
+if ($Inspectable) { $text = $text.Replace("INSPECTABLE = false", "INSPECTABLE = true") }
+$text | Set-Content $flags.FullName -Encoding ascii
 $sources = @(Get-ChildItem "$Out\src", "$Out\gen" -Recurse -Filter *.java | ForEach-Object FullName)
 Invoke-Tool "$Jdk\bin\javac.exe" (@("-nowarn", "--release", "11", "-classpath", $Jar, "-d", "$Out\classes") + $sources)
 $classes = @(Get-ChildItem "$Out\classes" -Recurse -Filter *.class | ForEach-Object FullName)
@@ -68,11 +70,11 @@ if (-not (Test-Path $Key)) {
 }
 $Apk = Join-Path $Out "AsalAri.apk"
 Invoke-Tool "$($Tools.FullName)\apksigner.bat" @("sign", "--ks", $Key, "--ks-pass", "pass:android", "--out", $Apk, "$Out\aligned.apk")
-Write-Output "APK: $Apk"
+Write-Output "APK: $Apk  ($Url)"
 
 if ($Install) {
     Invoke-Tool $Adb @("install", "-r", $Apk)
-    Invoke-Tool $Adb @("reverse", "tcp:5190", "tcp:5190")
+    if ($Url.StartsWith("http://localhost")) { Invoke-Tool $Adb @("reverse", "tcp:5190", "tcp:5190") }
     Invoke-Tool $Adb @("shell", "am", "start", "-n", "uz.asalari.app/.MainActivity")
     Write-Output "Telefonga o'rnatildi va ochildi."
 }

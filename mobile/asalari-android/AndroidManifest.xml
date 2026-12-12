@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="uz.asalari.app"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- The CRM comes from the computer over USB (adb reverse) as plain http://localhost:5190, so nothing
-         is opened to the local network. -->
+    <!-- Cleartext is only for the USB build (-Url http://localhost:5190/: adb reverse, nothing is opened to
+         the local network); the default build opens the HTTPS cloud server. -->
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
