@@ -8,9 +8,12 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
+# Section photos load from their original hosts (frontend/src/lib/photos.js).
+PHOTO_HOSTS = "https://encrypted-tbn0.gstatic.com https://www.spot.uz"
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; "
+    f"img-src 'self' blob: data: {PHOTO_HOSTS}; font-src 'self' data:; "
+    f"connect-src 'self' {PHOTO_HOSTS}; object-src 'none'; "
     "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
 PAGE_HEADERS = {

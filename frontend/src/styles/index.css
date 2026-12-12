@@ -209,7 +209,8 @@ html:has(.auth-scene) { scrollbar-gutter: auto; }
   background:
     linear-gradient(100deg, rgb(18 13 5 / 0.92) 0%, rgb(18 13 5 / 0.72) 45%, rgb(18 13 5 / 0.5) 100%),
     radial-gradient(60% 50% at 75% 30%, rgb(240 160 32 / 0.28), transparent 70%),
-    url("/photos/login.jpg") center 30% / cover no-repeat;
+    /* lib/photos.js PHOTO_URLS["login.jpg"]; cached by public/sw.js */
+    url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpRLObAWPpHlmz6tN3x5ghEfvJrUHjonEoZ-J3NNyM7Q&s=10") center 30% / cover no-repeat;
 }
 /* Honeycomb: drawn once, never repainted. The glow that follows the mouse is a separate layer moved
    with a GPU transform (no repaint, no re-blur of the card). */

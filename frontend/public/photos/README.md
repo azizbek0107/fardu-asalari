@@ -1,23 +1,13 @@
 # Rasmlar
 
-Sahifa sarlavhalari, fon va ommaviy sayt shu papkadagi rasmlardan foydalanadi. Hozirgilari
-internetdan olingan namunalar (ba'zilarida yangiliklar saytlarining belgisi bor) — faqat lokal
-ko'rish uchun. Internetga chiqarishdan oldin o'z pasekangiz rasmlari yoki litsenziyali rasmlar bilan
-almashtiring; fayl nomlari o'zgarmasin.
+Bo'lim rasmlari ilovaga qo'shib yuborilmaydi: ular asl internet manzillaridan yuklanadi
+(`src/lib/photos.js`, `PHOTO_URLS`). Birinchi ochilishda qurilma ularni yuklab oladi, keyin
+`public/sw.js` va brauzer keshi ularni qurilmaning o'zidan beradi (internetsiz ham).
 
-| Fayl | Qayerda |
-|---|---|
-| `login.jpg` | Kirish sahifasi |
-| `dashboard.jpg` | Boshqaruv paneli, sayt |
-| `hives.jpg` | Ari oilalari, kirish sahifasi foni, sayt formasi |
-| `inspections.jpg` | Uya profili, sayt |
-| `treatments.jpg` | Ko'rik va davolash, sayt |
-| `harvests.jpg` | Hosil, ombor, sayt |
-| `products.jpg` | Mahsulotlar, sotuvlar, mijozlar, sayt |
-| `employees.jpg` | Xodimlar, sayt |
-| `branches.jpg` | Pasekalar, sayt |
+Sahifa foni uchun xira nusxa qurilmada bir marta tayyorlanadi va keshda saqlanadi (CORS ruxsat
+bergan manzillar uchun; qolganlarida CSS xiralashtirish ishlatiladi).
 
-Rasm topilmasa sahifa baribir ishlaydi: sarlavha qorong'i fon bilan chiqadi.
+O'z rasmlaringizni qo'yish: `PHOTO_URLS` dagi manzillarni almashtiring va yangi saytni CSP ga
+qo'shing (`infrastructure/nginx/security.inc`, `backend/app/core/spa.py`, `public/sw.js` dagi HOSTS).
 
-`bg/` papkasidagi xira nusxalar sahifa foni uchun (brauzer har kadrda xiralashtirmasligi uchun oldindan
-tayyorlangan). Rasm almashtirilgach ularni qayta yarating: `python scripts/blur_photos.py`.
+Bu papkadagi `.jpg` fayllar faqat eski lokal nusxalar (git'ga kirmaydi).

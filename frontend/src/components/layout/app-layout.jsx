@@ -11,6 +11,7 @@ import { useBranches, useBranchId, useCan, useMe } from "@/features/auth/hooks";
 import { logout } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { useApi } from "@/lib/query";
+import { useBlurredPhoto } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 function Brand() {
@@ -160,7 +161,7 @@ function UserMenu() {
   );
 }
 
-// The photo behind each section (files in public/photos); other pages show the apiary.
+// The photo behind each section (lib/photos.js); other pages show the apiary.
 const SECTION_PHOTOS = {
   "": "dashboard.jpg",
   hives: "hives.jpg",
@@ -178,19 +179,18 @@ const SECTION_PHOTOS = {
 function PageBackground() {
   const { pathname } = useLocation();
   const photo = SECTION_PHOTOS[pathname.split("/")[1]] ?? "dashboard.jpg";
-  // Pre-blurred copy (scripts/blur_photos.py); the original is the fallback, blurred by CSS.
-  const [failed, setFailed] = useState({});
-  const level = failed[photo] ?? 0;
-  const src = level === 0 ? `/photos/bg/${photo}` : `/photos/${photo}`;
+  // Blurred once on the device and cached (lib/photos.js); the original + CSS blur is the fallback.
+  const { src, raw } = useBlurredPhoto(photo);
+  const [failed, setFailed] = useState(null);
   return (
     <div className="app-bg" aria-hidden>
-      {level < 2 && (
+      {src && failed !== src && (
         <img
           key={src}
           src={src}
           alt=""
-          className={level === 1 ? "app-bg-raw" : undefined}
-          onError={() => setFailed((f) => ({ ...f, [photo]: level + 1 }))}
+          className={raw ? "app-bg-raw" : undefined}
+          onError={() => setFailed(src)}
         />
       )}
     </div>

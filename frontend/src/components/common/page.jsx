@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { photoSrc } from "@/lib/photos";
 
 /**
- * Section title. With `photo` (a file in public/photos) it becomes a banner like the photo cards of
+ * Section title. With `photo` (a name from lib/photos.js) it becomes a banner like the photo cards of
  * the member app: the photo on the right, fading into the dark panel that carries the title. If the
  * photo is missing the banner keeps its dark gradient.
  */
@@ -12,7 +13,7 @@ export function PageHeader({ title, hint, actions, photo, position = "center", f
       <div className="relative mb-6 overflow-hidden rounded-[20px] bg-[rgb(35_35_38/0.4)] text-white ring-1 ring-white/10 backdrop-blur-md shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)]">
         {!photoFailed && (
           <img
-            src={`/photos/${photo}`}
+            src={photoSrc(photo)}
             alt=""
             onError={() => setPhotoFailed(true)}
             className={`absolute inset-y-0 right-0 h-full w-full object-cover ${flip ? "-scale-x-100" : ""}`}

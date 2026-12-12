@@ -9,6 +9,11 @@ z.config({ jitless: true });
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
+// Photo cache (public/sw.js). Not in development: there Vite serves everything fresh.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
 createRoot(root).render(
   <StrictMode>
     <App />
