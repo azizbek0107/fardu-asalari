@@ -1,0 +1,11 @@
+# HTTPS in front of the app. DOMAIN comes from .env: your own domain, or <ip-with-dashes>.sslip.io
+# when you have none. Caddy gets and renews the Let's Encrypt certificate by itself.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header -Server
+	reverse_proxy web:8080
+}

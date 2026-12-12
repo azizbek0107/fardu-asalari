@@ -1,0 +1,87 @@
+name: asalari
+
+x-backend: &backend
+  build: ./backend
+  image: asalari-backend
+  restart: unless-stopped
+  environment: &backend-env
+    ENVIRONMENT: ${ENVIRONMENT:-production}
+    DATABASE_URL: postgresql://${POSTGRES_USER:-asalari}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-asalari}
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+    REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-14}
+    COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    CORS_ORIGINS: ${CORS_ORIGINS:-[]}
+    # The API port is not published: nginx is the only way in.
+    TRUST_PROXY_HEADERS: "true"
+    DOCS_ENABLED: ${DOCS_ENABLED:-false}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    LOG_JSON: "true"
+    FARM_TIMEZONE: ${FARM_TIMEZONE:-Asia/Tashkent}
+    EMAIL_BACKEND: ${EMAIL_BACKEND:-disabled}
+    EMAIL_FROM: ${EMAIL_FROM:-AsalAri Pro <no-reply@localhost>}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_SSL: ${SMTP_SSL:-false}
+  volumes:
+    - uploads:/data/uploads
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-asalari}
+      POSTGRES_USER: ${POSTGRES_USER:-asalari}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli seed"]
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: asalari-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    volumes:
+      - ./infrastructure/nginx/proxy.inc:/etc/nginx/conf.d/proxy.inc:ro
+      - ./infrastructure/nginx/security.inc:/etc/nginx/conf.d/security.inc:ro
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  dbdata:
+  uploads:

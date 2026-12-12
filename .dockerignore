@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/dist
+**/.env*
+**/__pycache__
+legacy
+flutter_app
+docs
+backups
+frontend/playwright-report
+frontend/test-results

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AsalAri Pro — tabiiy asal fermasi</title>
+  <meta name="description" content="O'z pasekamizdan tabiiy asal, mum, propolis va gulchang. Narxlar va buyurtma.">
+  <meta name="theme-color" content="#1c1408">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      var root = document.documentElement, theme = null;
+      try { theme = localStorage.getItem("aa-site-theme"); } catch (e) {}
+      if (!theme) theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("motion");
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#asosiy">Asosiy qismga o'tish</a>
+
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="#"><img src="/favicon.svg" alt="" width="36" height="36"><span data-farm-name>AsalAri Pro</span></a>
+      <nav class="links" aria-label="Bo'limlar">
+        <a href="#paseka">Paseka</a>
+        <a href="#mahsulotlar">Mahsulotlar</a>
+        <a href="#buyurtma">Buyurtma</a>
+        <a href="#aloqa">Aloqa</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Rejimni almashtirish">◐</button>
+    </div>
+  </header>
+
+  <main id="asosiy">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text reveal">
+          <p class="eyebrow">O'z pasekamizdan · to'g'ridan-to'g'ri</p>
+          <h1>Tabiiy asal,<br><span class="grad">aridan dasturxoningizgacha.</span></h1>
+          <p class="lead">Har bir banka qaysi pasekadan, qachon olinganini bilamiz. Davolash muddati tugamagan oiladan asal olinmaydi — bu qoida tizimimizda qat'iy.</p>
+          <div class="cta-row">
+            <a class="btn btn-lg" href="#buyurtma">Buyurtma berish</a>
+            <a class="btn btn-lg outline" href="#mahsulotlar">Narxlar</a>
+          </div>
+          <dl class="facts">
+            <div><dt>Pasekalar</dt><dd data-count="apiaries">—</dd></div>
+            <div><dt>Ari oilalari</dt><dd data-count="colonies">—</dd></div>
+            <div><dt>Mahsulot turi</dt><dd data-count="products">—</dd></div>
+          </dl>
+        </div>
+        <div class="hero-photos" aria-hidden="true">
+          <figure class="ph ph-a"><img src="/photos/branches.jpg" alt=""><figcaption>Pasekamiz</figcaption></figure>
+          <figure class="ph ph-b"><img src="/photos/harvests.jpg" alt=""><figcaption>Yangi katak</figcaption></figure>
+          <figure class="ph ph-c"><img src="/photos/products.jpg" alt=""><figcaption>Asal va gulchang</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="paseka">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">Qanday ishlaymiz</p>
+          <h2>Har bir oila nazorat ostida</h2>
+        </div>
+        <div class="zones">
+          <article class="zone reveal"><img src="/photos/inspections.jpg" alt="Asalarichi ramkani ko'rmoqda"><div><h3>Muntazam ko'rik</h3><p>Har bir uya belgilangan muddatda ochib ko'riladi: ona ari, qurt, asal zaxirasi va kasallik belgilari yozib boriladi.</p></div></article>
+          <article class="zone reveal"><img src="/photos/treatments.jpg" alt="Tutatqich bilan ishlayotgan asalarichi"><div><h3>Xavfsiz davolash</h3><p>Dori berilgan oiladan kutish muddati tugaguncha asal olinmaydi — tizim buni o'zi to'xtatadi.</p></div></article>
+          <article class="zone reveal"><img src="/photos/dashboard.jpg" alt="Gulchang olib kelayotgan arilar"><div><h3>Toza gulzorlar</h3><p>Pasekalarimiz kimyoviy ishlov berilmagan tog' va dala gulzorlari yonida joylashgan.</p></div></article>
+          <article class="zone reveal"><img src="/photos/employees.jpg" alt="Asalarichilar jamoasi"><div><h3>Tajribali jamoa</h3><p>Yillar davomida ari parvarishlab kelayotgan asalarichilar.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="mahsulotlar">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow">Narxlar</p>
+          <h2>Mahsulotlarimiz</h2>
+        </div>
+        <div class="plans" id="products"><p class="muted">Mahsulotlar yuklanmoqda…</p></div>
+      </div>
+    </section>
+
+    <section class="section trial" id="buyurtma">
+      <div class="wrap trial-grid">
+        <div class="reveal">
+          <p class="eyebrow">Buyurtma</p>
+          <h2>Asalni oldindan buyurtma qiling</h2>
+          <p class="lead">Raqamingizni qoldiring — yetkazib berish yoki olib ketish vaqtini kelishish uchun o'zimiz qo'ng'iroq qilamiz.</p>
+        </div>
+        <form class="form" id="orderForm" novalidate>
+          <label class="field"><span>Ismingiz</span><input id="fName" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Masalan, Dilshod"></label>
+          <label class="field"><span>Telefon</span><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+998 90 123 45 67"></label>
+          <label class="field"><span>Mahsulot</span><select id="fProduct" name="product"><option value="">Tanlang</option></select></label>
+          <label class="field"><span>Miqdor</span><input id="fQty" name="quantity" maxlength="40" placeholder="Masalan, 3 kg"></label>
+          <label class="field"><span>Izoh (ixtiyoriy)</span><textarea id="fComment" name="comment" maxlength="300" rows="3" placeholder="Manzil, qulay vaqt..."></textarea></label>
+          <label class="hp" aria-hidden="true">Sayt<input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="btn btn-lg" type="submit" id="fSubmit">Buyurtma yuborish</button>
+          <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="aloqa">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="brand"><img src="/favicon.svg" alt="" width="32" height="32"><span data-farm-name>AsalAri Pro</span></p>
+        <p class="muted" id="hours"></p>
+      </div>
+      <div>
+        <p><a class="link" id="phoneLink" href="#">—</a></p>
+        <p class="muted" id="address"></p>
+        <p><a class="link" id="mapLink" href="#" target="_blank" rel="noopener">Xaritada ochish ↗</a></p>
+        <p><a class="link" id="tgLink" href="#" target="_blank" rel="noopener" hidden>Telegram ↗</a></p>
+      </div>
+    </div>
+    <p class="wrap copy">© <span id="year"></span> <span data-farm-name>AsalAri Pro</span></p>
+  </footer>
+
+  <script src="/site.config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

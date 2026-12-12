@@ -1,0 +1,17 @@
+{
+  "name": "asalari",
+  "private": true,
+  "description": "Shortcuts so that the usual commands also work from the repository root.",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "sayt": "node scripts/serve-site.mjs",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend test",
+    "lint": "npm --prefix frontend run lint",
+    "e2e": "npm --prefix frontend run e2e",
+    "services": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-services.ps1 status",
+    "services:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-services.ps1 start",
+    "telefon": "adb reverse tcp:5190 tcp:5190",
+    "apk": "powershell -NoProfile -ExecutionPolicy Bypass -File mobile/asalari-android/build.ps1 -Install"
+  }
+}

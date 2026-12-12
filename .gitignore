@@ -1,0 +1,55 @@
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Data: never commit customer data or uploads
+*.db
+*.sqlite3
+/backups/
+/backend/var/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+.DS_Store
+
+# Flutter build artefacts (see also flutter_app/.gitignore)
+flutter_app/build/
+flutter_app/.dart_tool/
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+flutter_app/windows/flutter/ephemeral/
+*.iml
+
+# Built desktop launcher (desktop\build.ps1)
+desktop/dist/
+
+# Android build output (mobile\mijoz-android\build.ps1)
+mobile/mijoz-android/build/
+
+# Apiary photos from the internet: local preview only, not ours to distribute (see frontend/public/photos/README.md)
+frontend/public/photos/*
+!frontend/public/photos/README.md
+desktop/lib/
+mobile/*/build/

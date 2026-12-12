@@ -1,0 +1,30 @@
+# Production on a single server (deploy/oracle): Caddy terminates HTTPS on ports 80/443 and passes
+# traffic to the web container, which is no longer published to the internet.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.oracle.yml up -d --build
+services:
+  web:
+    ports: !override []
+    volumes:
+      - ./deploy/oracle/real-ip.inc:/etc/nginx/conf.d/real-ip.inc:ro
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/oracle/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_healthy }
+
+volumes:
+  caddy_data:
+  caddy_config:

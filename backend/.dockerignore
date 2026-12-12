@@ -1,0 +1,9 @@
+.env*
+.venv
+var
+tests
+scripts
+**/__pycache__
+.*_cache
+*.egg-info
+.coverage
