@@ -1,9 +1,10 @@
 // AsalAri.exe: the CRM as a real Windows program (not a browser window).
 // A WinForms window hosts Microsoft WebView2 (the Edge engine that ships with Windows 11): no address
 // bar, tabs or browser menus, its own icon in the taskbar, its own profile under %USERPROFILE%\.asalari.
-// Before showing the app it starts PostgreSQL, the API and the worker (scripts\dev-services.ps1) and
-// the site server (Vite, port 5190) when they are not running. Closing the window stops the site
-// server it started; the database and API keep running (they also start at Windows logon).
+// By default it opens the cloud server (CloudUrl), the same data as the phone app and the website.
+// With --local it uses this computer instead: before showing the app it starts PostgreSQL, the API and
+// the worker (scripts\dev-services.ps1) and the site server (Vite, port 5190) when they are not running.
+// Closing the window stops the site server it started; the database and API keep running.
 //
 // Built by desktop\build.ps1 with the C# compiler that ships with Windows (.NET Framework 4.x) and
 // the WebView2 SDK DLLs next to the exe.
@@ -22,7 +23,10 @@ using Microsoft.Web.WebView2.WinForms;
 static class Program
 {
     const int SitePort = 5190;
-    const string SiteUrl = "http://127.0.0.1:5190/";
+    const string LocalUrl = "http://127.0.0.1:5190/";
+    const string CloudUrl = "https://asalari.onrender.com/";
+    static bool Local;
+    static string SiteUrl;
     const string HealthUrl = "http://127.0.0.1:8020/health/ready";
 
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
@@ -39,7 +43,9 @@ static class Program
         catch { try { SetProcessDPIAware(); } catch { } }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        string root = FindRoot();
+        Local = Array.Exists(Environment.GetCommandLineArgs(), a => a == "--local");
+        SiteUrl = Local ? LocalUrl : CloudUrl;
+        string root = Local ? FindRoot() : "";
         if (root == null)
         {
             Fail("Loyiha papkasi topilmadi. AsalAri.exe loyihaning desktop\\dist papkasida turishi kerak.");
@@ -98,7 +104,15 @@ static class Program
             Controls.Add(splash);
             splash.BringToFront();
 
-            Shown += delegate { new Thread(StartServices) { IsBackground = true }.Start(); };
+            Shown += delegate
+            {
+                if (Local) new Thread(StartServices) { IsBackground = true }.Start();
+                else
+                {
+                    Say("Serverga ulanmoqda...");
+                    InitWebView();
+                }
+            };
             FormClosed += delegate { StopQuietly(vite); };
         }
 
@@ -232,19 +246,34 @@ static class Program
             };
             core.NavigationStarting += (s, e) =>
             {
-                if (!e.Uri.StartsWith(SiteUrl, StringComparison.OrdinalIgnoreCase) && !e.Uri.StartsWith("about:"))
+                if (!e.Uri.StartsWith(SiteUrl, StringComparison.OrdinalIgnoreCase) && !e.Uri.StartsWith("about:") &&
+                    !e.Uri.StartsWith("data:"))
                 {
                     e.Cancel = true;
                     OpenExternal(e.Uri);
                 }
             };
-            core.NavigationCompleted += delegate
+            core.NavigationCompleted += (s, e) =>
             {
+                if (!e.IsSuccess && !Local && core.Source.StartsWith(SiteUrl, StringComparison.OrdinalIgnoreCase))
+                    core.NavigateToString(OfflinePage());
                 web.Visible = true;
                 splash.Visible = false;
             };
             core.ProcessFailed += delegate { core.Reload(); };
             core.Navigate(SiteUrl);
+        }
+
+        // The cloud server is unreachable (no internet): a page with a retry button instead of an error.
+        static string OfflinePage()
+        {
+            return "<!doctype html><meta charset='utf-8'><body style='margin:0;height:100vh;display:grid;" +
+                "place-content:center;gap:18px;background:#1c1408;color:#fbf3e4;font-family:Segoe UI,sans-serif;" +
+                "text-align:center'><h1 style='margin:0;color:#f0a020'>Serverga ulanmadi</h1>" +
+                "<p style='color:#c9b99c;margin:0'>Internet borligini tekshiring. Server uzoq ishlatilmagan bo'lsa, " +
+                "uyg'onishi uchun bir daqiqa kerak.</p><button onclick=\"location.href='" + SiteUrl + "'\" " +
+                "style='margin:8px auto 0;padding:14px 34px;border:0;border-radius:999px;background:#f0a020;" +
+                "color:#1c1408;font-size:17px;font-weight:700;cursor:pointer'>Qayta urinish</button></body>";
         }
 
         static string Arg(string prefix)
