@@ -6,14 +6,17 @@
 // the worker (scripts\dev-services.ps1) and the site server (Vite, port 5190) when they are not running.
 // Closing the window stops the site server it started; the database and API keep running.
 //
-// Built by desktop\build.ps1 with the C# compiler that ships with Windows (.NET Framework 4.x) and
-// the WebView2 SDK DLLs next to the exe.
+// Built by desktop\build.ps1 with the C# compiler that ships with Windows (.NET Framework 4.x). The
+// WebView2 SDK DLLs are embedded in the exe (one file to hand out) and unpacked on first start into
+// %LOCALAPPDATA%\AsalAri\bin\<exe size>.
 using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -33,9 +36,53 @@ static class Program
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int cmd);
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr LoadLibrary(string path);
+
+    static readonly string[] Embedded =
+        { "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll" };
+    static string BinDir;
+
+    // Unpacks the embedded WebView2 DLLs (only when missing or changed) and loads them from there.
+    static void PrepareLibraries()
+    {
+        var asm = Assembly.GetExecutingAssembly();
+        long size = new FileInfo(asm.Location).Length;
+        BinDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "AsalAri\\bin\\" + size);
+        Directory.CreateDirectory(BinDir);
+        foreach (string name in Embedded)
+        {
+            using (var res = asm.GetManifestResourceStream(name))
+            {
+                if (res == null) continue; // built with the DLLs next to the exe instead
+                string target = Path.Combine(BinDir, name);
+                if (File.Exists(target) && new FileInfo(target).Length == res.Length) continue;
+                string tmp = target + "." + Process.GetCurrentProcess().Id + ".tmp";
+                using (var file = File.Create(tmp)) res.CopyTo(file);
+                try { File.Copy(tmp, target, true); } catch (IOException) { } // another copy is using it
+                File.Delete(tmp);
+            }
+        }
+        string loader = Path.Combine(BinDir, "WebView2Loader.dll");
+        if (File.Exists(loader)) LoadLibrary(loader);
+        AppDomain.CurrentDomain.AssemblyResolve += (s, e) =>
+        {
+            string file = Path.Combine(BinDir, new AssemblyName(e.Name).Name + ".dll");
+            return File.Exists(file) ? Assembly.LoadFrom(file) : null;
+        };
+    }
 
     [STAThread]
     static void Main()
+    {
+        try { PrepareLibraries(); }
+        catch (Exception e) { Fail("Dastur fayllarini tayyorlab bo'lmadi: " + e.Message); return; }
+        Run();
+    }
+
+    // Separate method: WebView2 types are touched only after the AssemblyResolve handler is in place.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Run()
     {
         // Sharp, correctly sized page on scaled screens (125%, 150%...): per-monitor DPI awareness v2.
         // Without it Windows stretches the window and the page looks blown up and blurry.

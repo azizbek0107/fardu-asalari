@@ -1,4 +1,4 @@
-# Builds desktop\dist\AsalAri.exe (a WinForms + WebView2 desktop program) with the C# compiler that
+# Builds desktop\dist\AsalAri.exe (a single-file WinForms + WebView2 desktop program) with the C# compiler that
 # ships with Windows, and puts an "AsalAri" shortcut on the desktop.
 #
 #   powershell -ExecutionPolicy Bypass -File desktop\build.ps1
@@ -37,10 +37,13 @@ Start-Sleep -Milliseconds 300
 
 $Csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $Exe = Join-Path $Dist "AsalAri.exe"
+# One self-contained file: the WebView2 DLLs are embedded and unpacked by the exe on first start.
 & $Csc /nologo /target:winexe /platform:x64 /optimize+ "/out:$Exe" "/win32icon:$Icon" `
-    /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$Core" "/r:$WinFms" (Join-Path $Here "AsalAri.cs")
+    /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$Core" "/r:$WinFms" `
+    "/resource:$Core,Microsoft.Web.WebView2.Core.dll" "/resource:$WinFms,Microsoft.Web.WebView2.WinForms.dll" `
+    "/resource:$Loader,WebView2Loader.dll" (Join-Path $Here "AsalAri.cs")
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
-Copy-Item $Core, $WinFms, $Loader $Dist -Force
+Remove-Item (Join-Path $Dist "*.dll") -ErrorAction SilentlyContinue
 
 $Shell = New-Object -ComObject WScript.Shell
 $Link = $Shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "AsalAri.lnk"))
